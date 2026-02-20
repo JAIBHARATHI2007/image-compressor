@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Compressor Pro - Premium</title>
+    <style>
+        /* (உங்க original CSS 그대로) */
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+        }
+        html {
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a23;
+            color: white;
+            overflow-x: hidden;
+        }
+        #particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+        .welcome {
+            height: 100vh;
+            background: linear-gradient(135deg, rgba(102,126,234,0.9), rgba(118,75,162,0.9), rgba(240,147,251,0.8));
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .welcome::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 80%, rgba(120,119,198,0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(255,119,198,0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 40%, rgba(120,219,255,0.3) 0%, transparent 50%);
+            animation: gradientShift 15s ease infinite;
+        }
+        @keyframes gradientShift {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+        .welcome-content {
+            z-index: 2;
+            max-width: 700px;
+            padding: 0 20px;
+            animation: slideInUp 1s ease-out;
+        }
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .logo {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(45deg, #ff6b6b, #feca57, #48cae4);
+            border-radius: 50%;
+            margin: 0 auto 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            box-shadow: 0 20px 60px rgba(255,107,107,0.4);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .welcome h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 900;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #fff, #f0f0f0, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .welcome p {
+            font-size: 1.4rem;
+            margin-bottom: 40px;
+            opacity: 0.95;
+            line-height: 1.7;
+        }
+        .start-btn {
+            display: inline-block;
+            padding: 22px 60px;
+            font-size: 1.4rem;
+            font-weight: 800;
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            box-shadow: 0 25px 50px rgba(255,107,107,0.4);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+        .start-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+        .start-btn:hover::before {
+            left: 100%;
+        }
+        .start-btn:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 35px 70px rgba(255,107,107,0.6);
+        }
+        .main-app {
+            display: none;
+            min-height: 100vh;
+            padding: 80px 20px 40px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+        .header h1 {
+            font-size: 3rem;
+            background: linear-gradient(45deg, #48cae4, #667eea);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+        .glass-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            padding: 50px;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 25px 80px rgba(0,0,0,0.3);
+            margin-bottom: 50px;
+        }
+        .upload-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 50px;
+        }
+        @media (max-width: 1024px) {
+            .upload-section {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+        }
+        .drop-zone {
+            border: 2px dashed rgba(255,255,255,0.3);
+            border-radius: 25px;
+            padding: 60px 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .drop-zone::before {
+            content: '🖼️';
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.8;
+            filter: drop-shadow(0 4px 12px rgba(255,255,255,0.3));
+        }
+        .drop-zone.dragover {
+            border-color: #48cae4;
+            background: rgba(72,202,228,0.1);
+            transform: translateY(-10px);
+            box-shadow: 0 20px 60px rgba(72,202,228,0.3);
+        }
+        .drop-zone h3 { 
+            font-size: 1.6rem;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, #fff, #e0e0e0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .drop-zone p { 
+            color: rgba(255,255,255,0.8);
+            font-size: 1rem;
+        }
+        #fileInput { display: none; }
+        .controls {
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(15px);
+            padding: 35px;
+            border-radius: 25px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .control-group {
+            margin-bottom: 30px;
+        }
+        label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: rgba(255,255,255,0.95);
+            font-size: 1rem;
+        }
+        .control-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        input[type="range"] {
+            flex: 1;
+            height: 10px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.2);
+            outline: none;
+            -webkit-appearance: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #48cae4, #667eea);
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(72,202,228,0.5);
+        }
+        input[type="number"] {
+            width: 80px;
+            padding: 12px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 12px;
+            font-size: 16px;
+            text-align: center;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            backdrop-filter: blur(10px);
+        }
+        input[type="number"]::placeholder {
+            color: rgba(255,255,255,0.6);
+        }
+        #compressBtn {
+            width: 100%;
+            padding: 22px;
+            background: linear-gradient(45deg, #28a745, #20c997, #48cae4);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-size: 1.4rem;
+            font-weight: 800;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 15px 40px rgba(40,167,69,0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        #compressBtn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.6s;
+        }
+        #compressBtn:hover:not(:disabled)::before {
+            left: 100%;
+        }
+        #compressBtn:hover:not(:disabled) {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 60px rgba(40,167,69,0.6);
+        }
+        #compressBtn:disabled {
+            background: rgba(255,255,255,0.2);
+            cursor: not-allowed;
+            transform: none;
+        }
+        .preview-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 40px;
+        }
+        @media (max-width: 1024px) {
+            .preview-section { grid-template-columns: 1fr; }
+        }
+        .preview-card {
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(15px);
+            padding: 35px;
+            border-radius: 25px;
+            border: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+            height: 100%;
+            transition: all 0.3s ease;
+        }
+        .preview-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+        }
+        .preview-card h3 {
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+            background: linear-gradient(45deg, #fff, #e0e0e0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .preview img, .preview canvas {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 25px;
+            border: 3px solid rgba(255,255,255,0.2);
+        }
+        .stats {
+            background: linear-gradient(135deg, rgba(102,126,234,0.9), rgba(118,75,162,0.9));
+            color: white;
+            padding: 25px;
+            border-radius: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 15px;
+            text-align: left;
+            box-shadow: 0 10px 40px rgba(102,126,234,0.4);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .download-section {
+            background: linear-gradient(135deg, rgba(0,123,255,0.9), rgba(0,86,179,0.9));
+            color: white;
+            padding: 45px;
+            border-radius: 30px;
+            text-align: center;
+            display: none;
+            margin-top: 50px;
+            box-shadow: 0 25px 80px rgba(0,123,255,0.4);
+            border: 1px solid rgba(255,255,255,0.2);
+            backdrop-filter: blur(20px);
+        }
+        .download-btn {
+            display: inline-block;
+            padding: 22px 55px;
+            background: linear-gradient(45deg, #fff, #f0f0f0);
+            color: #007bff;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 1.3rem;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .download-btn:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+            color: #0056b3;
+        }
+        .message {
+            padding: 20px 30px;
+            border-radius: 20px;
+            margin: 25px 0;
+            display: none;
+            font-weight: 600;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .error { 
+            background: rgba(248,215,218,0.9); 
+            color: #721c24; 
+            border-left: 6px solid #dc3545; 
+        }
+        .success { 
+            background: rgba(212,237,218,0.9); 
+            color: #155724; 
+            border-left: 6px solid #28a745; 
+        }
+        .scroll-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1000;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        .scroll-indicator.show {
+            opacity: 1;
+        }
+        .scroll-indicator:hover {
+            background: rgba(255,255,255,0.2);
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+    <canvas id="particles"></canvas>
+
+    <div class="welcome" id="welcomePage">
+        <div class="welcome-content">
+            <div class="logo">🖼️</div>
+            <h1>Image Compressor Pro JAI version</h1>
+            <p>Compress images up to <strong>90% smaller</strong> with stunning quality!<br>100% client-side • Lightning fast • Professional results</p>
+            <a href="#" class="start-btn" id="startBtn">🚀 Start Compressing</a>
+        </div>
+    </div>
+
+    <div class="scroll-indicator" id="scrollIndicator">
+        ↓
+    </div>
+
+    <div class="main-app" id="mainApp">
+        <div class="header">
+            <h1>✨ Premium JAI Compressor</h1>
+            <p>Upload • Adjust • Compress • Download</p>
+        </div>
+
+        <div class="glass-container">
+            <div class="upload-section">
+                <div>
+                    <div class="drop-zone" id="dropZone">
+                        <h3>Drop Your Image</h3>
+                        <p>Click or drag JPG, PNG, WebP (Max 50MB)</p>
+                        <input type="file" id="fileInput" accept="image/*">
+                    </div>
+                    
+                    <div class="controls">
+                        <div class="control-group">
+                            <label>Quality: <span id="qualityValue">80%</span></label>
+                            <div class="control-row">
+                                <input type="range" id="quality" min="10" max="100" value="80">
+                                <input type="number" id="qualityNum" value="80" min="10" max="100">
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label>Max Width: <span id="widthValue">1200</span>px</label>
+                            <div class="control-row">
+                                <input type="number" id="maxWidth" value="1200" min="200" max="4000">
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label>Max Height: <span id="heightValue">800</span>px</label>
+                            <div class="control-row">
+                                <input type="number" id="maxHeight" value="800" min="200" max="4000">
+                            </div>
+                        </div>
+                        <button id="compressBtn" disabled>🚀 Compress Image</button>
+                    </div>
+                </div>
+
+                <div class="preview-section">
+                    <div class="preview-card">
+                        <h3>📷 Original</h3>
+                        <img id="originalImg" style="display: none;">
+                        <div id="originalStats" class="stats" style="display: none;"></div>
+                    </div>
+
+                    <div class="preview-card">
+                        <h3>✨ Compressed</h3>
+                        <canvas id="compressedCanvas" style="display: none;"></canvas>
+                        <div id="compressedStats" class="stats" style="display: none;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="download-section" id="downloadSection">
+                <h3>✅ Ready for Download!</h3>
+                <p id="resultText"></p>
+                <a id="downloadLink" class="download-btn" download>⬇️ Download Compressed Image</a>
+            </div>
+
+            <div id="message" class="message error"></div>
+        </div>
+    </div>
+
+    <script>
+        function createParticles() {
+            const canvas = document.getElementById('particles');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const particles = [];
+            for (let i = 0; i < 100; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.5,
+                    vy: (Math.random() - 0.5) * 0.5,
+                    radius: Math.random() * 2 + 1
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                particles.forEach(p => {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.5})`;
+                    ctx.fill();
+                    
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    
+                    if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                    if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+                });
+                
+                requestAnimationFrame(animate);
+            }
+            animate();
+
+            window.addEventListener('resize', () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            });
+        }
+
+        class ImageCompressorPro {
+            constructor() {
+                this.originalFile = null;
+                this.originalSize = 0;
+                this.originalName = '';
+                this.compressedBlob = null;
+                this.init();
+            }
+
+            init() {
+                createParticles();
+                this.bindWelcomeEvents();
+                this.bindAppEvents();
+                this.updateControls();
+                this.setupScrollIndicator();
+            }
+
+            setupScrollIndicator() {
+                const indicator = document.getElementById('scrollIndicator');
+                window.addEventListener('scroll', () => {
+                    if (window.scrollY > 100) {
+                        indicator.classList.add('show');
+                    } else {
+                        indicator.classList.remove('show');
+                    }
+                });
+            }
+
+            bindWelcomeEvents() {
+                document.getElementById('startBtn').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    document.getElementById('welcomePage').style.display = 'none';
+                    document.getElementById('mainApp').style.display = 'block';
+                    document.body.style.overflowY = 'auto';
+                });
+            }
+
+            bindAppEvents() {
+                const dropZone = document.getElementById('dropZone');
+                const fileInput = document.getElementById('fileInput');
+                const compressBtn = document.getElementById('compressBtn');
+
+                dropZone.addEventListener('click', () => fileInput.click());
+                fileInput.addEventListener('change', (e) => this.handleFiles(e.target.files));
+
+                ['dragover', 'dragenter'].forEach(event => {
+                    dropZone.addEventListener(event, (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        dropZone.classList.add('dragover');
+                    });
+                });
+
+                ['dragleave', 'drop'].forEach(event => {
+                    dropZone.addEventListener(event, (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        dropZone.classList.remove('dragover');
+                        if (event === 'drop') {
+                            this.handleFiles(e.dataTransfer.files);
+                        }
+                    });
+                });
+
+                document.getElementById('qualityNum').addEventListener('input', (e) => {
+                    document.getElementById('quality').value = e.target.value;
+                    this.updateControls();
+                });
+
+                document.getElementById('quality').addEventListener('input', (e) => {
+                    document.getElementById('qualityNum').value = e.target.value;
+                    this.updateControls();
+                });
+
+                ['maxWidth', 'maxHeight'].forEach(id => {
+                    document.getElementById(id).addEventListener('input', this.updateControls.bind(this));
+                });
+
+                compressBtn.addEventListener('click', () => this.compress());
+            }
+
+            handleFiles(files) {
+                if (files.length === 0) return;
+                
+                const file = files[0];
+                if (!file.type.startsWith('image/')) {
+                    this.showMessage('Please select an image file', 'error');
+                    return;
+                }
+                
+                if (file.size > 50 * 1024 * 1024) {
+                    this.showMessage('File too large (max 50MB)', 'error');
+                    return;
+                }
+
+                this.originalFile = file;
+                this.originalSize = file.size;
+                this.originalName = file.name;
+                
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    this.showOriginal(e.target.result);
+                    document.getElementById('compressBtn').disabled = false;
+                    this.showMessage('✅ Image loaded successfully!', 'success');
+                };
+                reader.onerror = () => this.showMessage('Failed to read file', 'error');
+                reader.readAsDataURL(file);
+            }
+
+            showOriginal(dataUrl) {
+                const img = document.getElementById('originalImg');
+                const stats = document.getElementById('originalStats');
+                
+                img.src = dataUrl;
+                img.style.display = 'block';
+                stats.style.display = 'block';
+                stats.innerHTML = `
+                    <strong>${this.originalName}</strong><br>
+                    ${this.formatBytes(this.originalSize)}<br>
+                    Loading dimensions...
+                `;
+                
+                const image = new Image();
+                image.onload = () => {
+                    stats.innerHTML = `
+                        <strong>${this.originalName}</strong><br>
+                        ${this.formatBytes(this.originalSize)}<br>
+                        <strong>${image.width} × ${image.height}</strong>
+                    `;
+                };
+                image.src = dataUrl;
+            }
+
+            updateControls() {
+                document.getElementById('qualityValue').textContent = 
+                    document.getElementById('quality').value + '%';
+                document.getElementById('widthValue').textContent = 
+                    document.getElementById('maxWidth').value;
+                document.getElementById('heightValue').textContent = 
+                    document.getElementById('maxHeight').value;
+            }
+
+            compress() {
+                if (!this.originalFile) return;
+
+                const canvas = document.getElementById('compressedCanvas');
+                const ctx = canvas.getContext('2d');
+                const quality = parseInt(document.getElementById('quality').value) / 100;
+                const maxW = parseInt(document.getElementById('maxWidth').value);
+                const maxH = parseInt(document.getElementById('maxHeight').value);
+
+                const img = document.getElementById('originalImg');
+                
+                let { width, height } = this.calculateDimensions(img.naturalWidth, img.naturalHeight, maxW, maxH);
+                
+                canvas.width = width;
+                canvas.height = height;
+                canvas.style.display = 'block';
+                
+                ctx.imageSmoothingQuality = 'high';
+                ctx.drawImage(img, 0, 0, width, height);
+                
+                canvas.toBlob((blob) => {
+                    if (!blob) {
+                        this.showMessage('Compression failed', 'error');
+                        return;
+                    }
+                    
+                    this.compressedBlob = blob;
+                    this.showCompressed(blob, width, height);
+                }, 'image/jpeg', quality);
+            }
+
+            showCompressed(blob, width, height) {
+                const stats = document.getElementById('compressedStats');
+                const downloadSection = document.getElementById('downloadSection');
+                const resultText = document.getElementById('resultText');
+                const downloadLink = document.getElementById('downloadLink');
+                
+                const savings = ((1 - blob.size / this.originalSize) * 100).toFixed(1);
+                
+                stats.innerHTML = `
+                    ${this.formatBytes(blob.size)}<br>
+                    <strong>${savings}% smaller</strong><br>
+                    ${width} × ${height}
+                `;
+                stats.style.display = 'block';
+                
+                resultText.textContent = `🎉 Saved ${savings}% (${this.formatBytes(this.originalSize - blob.size)})!`;
+                downloadSection.style.display = 'block';
+                
+                const url = URL.createObjectURL(blob);
+                downloadLink.href = url;
+                downloadLink.download = `compressed_${this.originalName}`;
+                
+                this.showMessage(`✅ Compressed ${savings}% smaller! Ready to download.`, 'success');
+
+                // backend‑க்கு log save
+                fetch('/api/save-compress-log', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        fileName: this.originalName,
+                        originalSize: this.originalSize,
+                        compressedSize: blob.size,
+                        savingsPercent: savings,
+                        quality: parseInt(document.getElementById('quality').value),
+                        maxWidth: parseInt(document.getElementById('maxWidth').value),
+                        maxHeight: parseInt(document.getElementById('maxHeight').value)
+                    })
+                }).catch(err => {
+                    console.error('Log save failed:', err);
+                });
+            }
+
+            calculateDimensions(w, h, maxW, maxH) {
+                let width = w;
+                let height = h;
+                
+                if (w > maxW) {
+                    height = (h * maxW) / w;
+                    width = maxW;
+                }
+                if (height > maxH) {
+                    width = (w * maxH) / h;
+                    height = maxH;
+                }
+                
+                return { width: Math.max(1, Math.round(width)), height: Math.max(1, Math.round(height)) };
+            }
+
+            formatBytes(bytes) {
+                if (bytes === 0) return '0 B';
+                const k = 1024;
+                const sizes = ['B', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+            }
+
+            showMessage(text, type) {
+                const msg = document.getElementById('message');
+                msg.textContent = text;
+                msg.className = `message ${type}`;
+                msg.style.display = 'block';
+                setTimeout(() => {
+                    msg.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        window.addEventListener('load', () => {
+            new ImageCompressorPro();
+        });
+    </script>
+</body>
+</html>
